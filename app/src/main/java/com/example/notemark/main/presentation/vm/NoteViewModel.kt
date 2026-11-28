@@ -178,7 +178,7 @@ class NotesViewModel @Inject constructor(
                 title = noteToSave.title,
                 content = noteToSave.content,
                 createdAt = noteToSave.createdAt,
-                updatedAt = System.currentTimeMillis().toString() // Update lastEditedAt
+                updatedAt = com.example.notemark.main.DateFormatter.getCurrentIsoString() // Update lastEditedAt (ISO-8601)
             )
 
             val result = repository.updateNote(noteRequest)

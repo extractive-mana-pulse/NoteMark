@@ -1,10 +1,9 @@
 plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.notemark.android.library)
 }
 
 android {
-    namespace = "com.example.data"
+    namespace = "com.example.auth.data"
 }
 
 dependencies {

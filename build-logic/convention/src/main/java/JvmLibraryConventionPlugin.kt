@@ -1,7 +1,9 @@
 
 import com.example.convention.configureKotlinJvm
+import com.example.convention.libs
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.kotlin.dsl.dependencies
 
 class JvmLibraryConventionPlugin : Plugin<Project> {
 
@@ -10,6 +12,10 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
             pluginManager.apply("org.jetbrains.kotlin.jvm")
 
             configureKotlinJvm()
+
+            dependencies {
+                "testImplementation"(libs.findLibrary("junit").get())
+            }
         }
     }
 }

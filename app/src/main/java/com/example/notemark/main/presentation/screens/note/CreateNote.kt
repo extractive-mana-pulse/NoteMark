@@ -53,6 +53,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.example.notemark.R
 import com.example.notemark.auth.presentation.util.DeviceConfiguration
+import com.example.notemark.main.DateFormatter
 import com.example.notemark.main.domain.model.NoteRequest
 import com.example.notemark.main.presentation.vm.NotesViewModel
 
@@ -127,13 +128,15 @@ fun CreateNoteBody(
 
         // Generate a unique ID for the note
         val noteId = java.util.UUID.randomUUID().toString()
+        // The API expects ISO-8601 timestamps (e.g. 2026-11-25T10:00:00Z), not epoch millis.
+        val now = DateFormatter.getCurrentIsoString()
 
         val initialNoteRequest = NoteRequest(
             id = noteId, // Use generated UUID instead of empty string
             title = "Note Title",
             content = "",
-            createdAt = System.currentTimeMillis().toString(),
-            updatedAt = System.currentTimeMillis().toString()
+            createdAt = now,
+            updatedAt = now
         )
         viewModel.createNote(initialNoteRequest)
     }
@@ -195,7 +198,7 @@ fun CreateNoteBody(
                                         title = title.trim(),
                                         content = content.trim(),
                                         createdAt = note.createdAt,
-                                        updatedAt = System.currentTimeMillis().toString()
+                                        updatedAt = DateFormatter.getCurrentIsoString()
                                     )
                                     viewModel.updateNote(noteRequest)
                                 } ?: android.util.Log.e("CreateNote", "CurrentNote is NULL!")

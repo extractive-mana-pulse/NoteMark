@@ -61,15 +61,12 @@ class LoginViewModel @Inject constructor(
             try {
                 _logoutState.value = LogoutState.Loading
 
-                val result = logoutService.logout(refreshToken = refreshToken)
+                // Log out locally even if the server call fails (e.g. the token already expired).
+                logoutService.logout(refreshToken = refreshToken)
 
                 sessionManager.clearTokens()
 
-                if (result != null) {
-                    _logoutState.value = LogoutState.Success("Logged out successfully")
-                } else {
-                    _logoutState.value = LogoutState.Success("Logged out successfully")
-                }
+                _logoutState.value = LogoutState.Success("Logged out successfully")
             } catch (e: Exception) {
                 sessionManager.clearTokens()
                 _logoutState.value = LogoutState.Success("Logged out successfully")

@@ -53,7 +53,6 @@ import com.example.notemark.R
 import com.example.notemark.auth.presentation.util.DeviceConfiguration
 import com.example.notemark.main.DateFormatter
 import com.example.notemark.main.domain.model.NoteRequest
-import com.example.notemark.main.domain.model.getFormattedCreatedAt
 import com.example.notemark.main.presentation.vm.NotesViewModel
 import com.example.notemark.navigation.screens.HomeScreens
 
@@ -111,7 +110,6 @@ private fun EditNoteScreenBody(
     val context = LocalContext.current
     val viewModel: NotesViewModel = hiltViewModel()
     val noteState by viewModel.updateNoteState.collectAsStateWithLifecycle()
-    val updateTime by remember { mutableStateOf(DateFormatter.getCurrentIsoString()) }
 
     val notes = viewModel.notePagingFlow.collectAsLazyPagingItems()
     val note = notes.itemSnapshotList.items.find { it.id == noteId }
@@ -182,8 +180,10 @@ private fun EditNoteScreenBody(
                                         id = noteId,
                                         title = title.trim(),
                                         content = content.trim(),
-                                        createdAt = note.getFormattedCreatedAt(),
-                                        updatedAt = updateTime
+                                        // Send the stored ISO timestamp, not the display text ("25 Nov").
+                                        createdAt = note.createdAt,
+                                        // Time of saving, so this edit wins over earlier auto-saves.
+                                        updatedAt = DateFormatter.getCurrentIsoString()
                                     )
                                     viewModel.updateNote(noteRequest)
                                 }
