@@ -41,41 +41,41 @@ and can go in at any point.
   instances outside Hilt. Writes made through one instance don't invalidate the paging source of another, so the note list
   doesn't refresh. Inject `NoteDatabase` instead, and provide one `NoteServiceImpl`.
 - [ ] **Save updates to Room first.** `updateNote` only calls the API
-  ([NoteServiceImpl.kt:109](app/src/main/java/com/example/notemark/main/data/remote/repositoryImpl/NoteServiceImpl.kt#L109)),
+  ([NoteServiceImpl.kt:109](app/src/main/java/com/example/notemark/note/data/remote/repositoryImpl/NoteServiceImpl.kt#L109)),
   so edits made offline are lost.
 - [ ] **Queue every change.** Only CREATE writes a `SyncRecord`. Add one for UPDATE and DELETE as well. Successful records
   are never removed, because `deleteSyncRecord` is passed the note ID instead of the record ID
-  ([NoteServiceImpl.kt:87](app/src/main/java/com/example/notemark/main/data/remote/repositoryImpl/NoteServiceImpl.kt#L87)).
+  ([NoteServiceImpl.kt:87](app/src/main/java/com/example/notemark/note/data/remote/repositoryImpl/NoteServiceImpl.kt#L87)).
 - [ ] **Run API calls in an application-scoped `CoroutineScope`** (a Milestone 2 tip). They currently run in
   `viewModelScope` and get cancelled when the user leaves the screen.
 - [ ] **Stop the refresh from wiping local data.** `NoteRemoteMediator` clears the notes table on every REFRESH
-  ([NoteRemoteMediator.kt:48](app/src/main/java/com/example/notemark/main/data/remote/NoteRemoteMediator.kt#L48)),
+  ([NoteRemoteMediator.kt:48](app/src/main/java/com/example/notemark/note/data/remote/NoteRemoteMediator.kt#L48)),
   which deletes notes that haven't synced yet. In an offline-first app, the local database is the source of truth.
 - [ ] **Create exactly one note per FAB tap.** The FAB on the note list creates a note, and then `CreateNoteScreen`
-  creates a second one ([CreateNote.kt:141](app/src/main/java/com/example/notemark/main/presentation/screens/note/CreateNote.kt#L141)).
+  creates a second one ([CreateNote.kt:141](app/src/main/java/com/example/notemark/note/presentation/screens/note/CreateNote.kt#L141)).
   The FAB also reuses one remembered UUID for every tap
-  ([Home.kt:187](app/src/main/java/com/example/notemark/main/presentation/screens/note/Home.kt#L187)).
+  ([Home.kt:187](app/src/main/java/com/example/notemark/note/presentation/screens/note/Home.kt#L187)).
   The spec wants one note titled **"New Note"**, opened by its ID on the Note Detail screen.
 
 ### Step 2 — Close the Milestone 2 & 3 gaps
 
 - [ ] **"Date created" shows the last-edited date.** Both metadata columns call `getFormattedUpdatedAt()`
-  ([Details.kt:215](app/src/main/java/com/example/notemark/main/presentation/screens/note/Details.kt#L215)).
+  ([Details.kt:215](app/src/main/java/com/example/notemark/note/presentation/screens/note/Details.kt#L215)).
 - [ ] **Reader mode orientation:** only force landscape on phones (smallest width < 600 dp). On exit, restore the saved
   orientation instead of forcing portrait
-  ([DetailsViewModel.kt:47](app/src/main/java/com/example/notemark/main/presentation/vm/DetailsViewModel.kt#L47)).
+  ([DetailsViewModel.kt:47](app/src/main/java/com/example/notemark/note/presentation/vm/DetailsViewModel.kt#L47)).
   The spec explicitly says not to fix it to portrait.
 - [ ] **Reader mode back chevron** should pop the Note Detail screen. Right now it only exits reader mode.
 - [ ] **Delete confirmation:** replace the `ModalBottomSheet`
-  ([Home.kt:507](app/src/main/java/com/example/notemark/main/presentation/screens/note/Home.kt#L507)) with a Material 3
+  ([Home.kt:507](app/src/main/java/com/example/notemark/note/presentation/screens/note/Home.kt#L507)) with a Material 3
   `AlertDialog`: title *"Delete Note?"*, buttons **Delete** / **Cancel**.
 - [ ] **Grid columns:** tablet portrait should use 2 columns, not 3
-  ([Home.kt:170](app/src/main/java/com/example/notemark/main/presentation/screens/note/Home.kt#L170)).
+  ([Home.kt:170](app/src/main/java/com/example/notemark/note/presentation/screens/note/Home.kt#L170)).
 - [ ] **Note preview:** drop `maxLines = 3` so each card grows with its content, up to the 150-character (phone) or
   250-character (tablet) limit. Phone landscape should also use the phone limit
-  ([Home.kt:409](app/src/main/java/com/example/notemark/main/presentation/screens/note/Home.kt#L409)).
+  ([Home.kt:409](app/src/main/java/com/example/notemark/note/presentation/screens/note/Home.kt#L409)).
 - [ ] **Logout** should go to the **Login** screen, not Landing
-  ([Settings.kt:117](app/src/main/java/com/example/notemark/main/presentation/screens/Settings.kt#L117)).
+  ([Settings.kt:117](app/src/main/java/com/example/notemark/note/presentation/screens/Settings.kt#L117)).
 - [ ] **"Save Note" in edit mode** should return to View mode showing "Last edited: Just now". It currently navigates to
   the note list.
 - [ ] **Edit screen polish:**
@@ -116,7 +116,7 @@ and can go in at any point.
     written but nothing calls it.
   - Remove the "Save Note" / "Update Note" button.
   - In `finishEditing`, set `lastEditedAt` with `DateFormatter.getCurrentIsoString()`. It currently writes epoch millis
-    ([NoteViewModel.kt:212](app/src/main/java/com/example/notemark/main/presentation/vm/NoteViewModel.kt#L212)), which
+    ([NoteViewModel.kt:212](app/src/main/java/com/example/notemark/note/presentation/vm/NoteViewModel.kt#L212)), which
     would show as "Invalid date".
 
 ### Step 4 — Housekeeping (optional)
@@ -128,7 +128,7 @@ and can go in at any point.
 - [ ] **Send pagination parameters.** `getNotes()` ignores its `page` / `size` arguments and never sends them to the API.
 - [ ] **Fix the login redirect.** In `HomeScreen`, `popUpTo(0) { inclusive }` doesn't set anything; it should be
   `inclusive = true`
-  ([Home.kt:125](app/src/main/java/com/example/notemark/main/presentation/screens/note/Home.kt#L125)).
+  ([Home.kt:125](app/src/main/java/com/example/notemark/note/presentation/screens/note/Home.kt#L125)).
 - [ ] **Delete dead code:**
   - `UserDataValidator`: unused, and its password rules (9+ characters, uppercase) contradict the spec. `FormValidation`
     is the validator actually in use.

@@ -1,37 +1,6 @@
 package com.example.notemark.auth.domain
 
-import android.util.Patterns
-import com.example.notemark.auth.presentation.util.FormValidation
-import com.example.notemark.auth.presentation.util.ValidationResult
-
 class UserDataValidator {
-
-    fun validatePassword(password: String): Result<Unit, PasswordError> {
-        if(password.length < 9) {
-            return Result.Error(PasswordError.TOO_SHORT)
-        }
-
-        val hasUppercaseChar = password.any { it.isUpperCase() }
-        if(!hasUppercaseChar) {
-            return Result.Error(PasswordError.NO_UPPERCASE)
-        }
-
-        val hasDigit = password.any { it.isDigit() }
-        if(!hasDigit) {
-            return Result.Error(PasswordError.NO_DIGIT)
-        }
-
-        return Result.Success(Unit)
-    }
-
-    fun validateEmail(email: String): Result<Unit, EmailError> {
-        val emailPattern = Patterns.EMAIL_ADDRESS.matcher(email).matches()
-        return if (emailPattern) {
-            Result.Success(Unit)
-        } else {
-            Result.Error(EmailError.INVALID_FORMAT)
-        }
-    }
 
     fun validateUsername(username: String): Result<Unit, UsernameError> {
         if(username.length < 3) {
@@ -43,7 +12,28 @@ class UserDataValidator {
         return Result.Success(Unit)
     }
 
-    fun validateRepeatPassword(password: String, repeatPassword: String): Result<Unit, Error> {
+    fun validateEmail(email: String): Result<Unit, EmailError> {
+        return if (EMAIL_REGEX.matches(email)) {
+            Result.Success(Unit)
+        } else {
+            Result.Error(EmailError.INVALID_FORMAT)
+        }
+    }
+
+    fun validatePassword(password: String): Result<Unit, PasswordError> {
+        if(password.length < 8) {
+            return Result.Error(PasswordError.TOO_SHORT)
+        }
+
+        val hasNumberOrSymbol = password.any { it.isDigit() || !it.isLetterOrDigit() }
+        if(!hasNumberOrSymbol) {
+            return Result.Error(PasswordError.NO_NUMBER_OR_SYMBOL)
+        }
+
+        return Result.Success(Unit)
+    }
+
+    fun validateRepeatPassword(password: String, repeatPassword: String): Result<Unit, PasswordMatchError> {
         if(password != repeatPassword) {
             return Result.Error(PasswordMatchError.PASSWORDS_DO_NOT_MATCH)
         }
@@ -56,16 +46,15 @@ class UserDataValidator {
         password: String,
         repeatPassword: String
     ): Boolean {
-        return FormValidation.validateUsername(username) is ValidationResult.Valid &&
-                FormValidation.validateEmail(email) is ValidationResult.Valid &&
-                FormValidation.validatePassword(password) is ValidationResult.Valid &&
-                FormValidation.validateRepeatPassword(password, repeatPassword) is ValidationResult.Valid
+        return validateUsername(username) is Result.Success &&
+                validateEmail(email) is Result.Success &&
+                validatePassword(password) is Result.Success &&
+                validateRepeatPassword(password, repeatPassword) is Result.Success
     }
 
     enum class PasswordError: Error {
         TOO_SHORT,
-        NO_UPPERCASE,
-        NO_DIGIT
+        NO_NUMBER_OR_SYMBOL
     }
 
     enum class EmailError: Error {
@@ -79,5 +68,18 @@ class UserDataValidator {
 
     enum class PasswordMatchError : Error {
         PASSWORDS_DO_NOT_MATCH
+    }
+
+    private companion object {
+        // Same pattern as android.util.Patterns.EMAIL_ADDRESS, copied so the domain layer doesn't depend on Android.
+        val EMAIL_REGEX = Regex(
+            "[a-zA-Z0-9\\+\\.\\_\\%\\-\\+]{1,256}" +
+                "\\@" +
+                "[a-zA-Z0-9][a-zA-Z0-9\\-]{0,64}" +
+                "(" +
+                "\\." +
+                "[a-zA-Z0-9][a-zA-Z0-9\\-]{0,25}" +
+                ")+"
+        )
     }
 }

@@ -52,20 +52,20 @@ Milestone 4 sits on top of the note data layer, and that layer has bugs that wou
   Hilt. A write through one instance doesn't invalidate the paging source of another, so the note list can go stale.
   Inject `NoteDatabase` as a parameter, and provide a single `NoteServiceImpl` that is bound to `NoteService`.
 - [ ] **Write updates to Room first.** `updateNote` only calls the API
-  ([NoteServiceImpl.kt:109](app/src/main/java/com/example/notemark/main/data/remote/repositoryImpl/NoteServiceImpl.kt#L109)),
+  ([NoteServiceImpl.kt:109](app/src/main/java/com/example/notemark/note/data/remote/repositoryImpl/NoteServiceImpl.kt#L109)),
   so an edit made offline is lost and the list keeps showing the old text.
 - [ ] **Queue every change, and remove rows that succeeded.** Only CREATE writes a `SyncRecord`. UPDATE and DELETE
   need one too. A successful row is never removed, because `deleteSyncRecord` is passed the note ID instead of the
-  record ID ([NoteServiceImpl.kt:87](app/src/main/java/com/example/notemark/main/data/remote/repositoryImpl/NoteServiceImpl.kt#L87)).
+  record ID ([NoteServiceImpl.kt:87](app/src/main/java/com/example/notemark/note/data/remote/repositoryImpl/NoteServiceImpl.kt#L87)).
 - [ ] **Run the API calls in an application-scoped `CoroutineScope`** (a tip from the Milestone 2 TR). They run in
   `viewModelScope` now, so leaving the screen cancels them. Provide a `@Singleton` `CoroutineScope(SupervisorJob() +
   Dispatchers.IO)` from Hilt.
 - [ ] **Stop REFRESH from wiping local data.** `NoteRemoteMediator` runs `clearAll()` on every REFRESH
-  ([NoteRemoteMediator.kt:48](app/src/main/java/com/example/notemark/main/data/remote/NoteRemoteMediator.kt#L48)),
+  ([NoteRemoteMediator.kt:48](app/src/main/java/com/example/notemark/note/data/remote/NoteRemoteMediator.kt#L48)),
   which deletes notes that haven't synced yet. In offline-first, Room is the source of truth.
 - [ ] **Stop the APPEND refetch loop.** `getNotes()` ignores `page` and `size`. On your backend that returns *all*
   notes (`page` defaults to -1), and `endOfPaginationReached` is true only when the server has no notes at all
-  ([NoteRemoteMediator.kt:55](app/src/main/java/com/example/notemark/main/data/remote/NoteRemoteMediator.kt#L55)).
+  ([NoteRemoteMediator.kt:55](app/src/main/java/com/example/notemark/note/data/remote/NoteRemoteMediator.kt#L55)).
   Each APPEND can therefore download everything again, which uses up the 400 requests/hour limit. Either send `page`
   and `size`, or fetch once with `page=-1` and return `endOfPaginationReached = true`.
 - [ ] **Keep the session through network errors.** In `refreshTokens`, *any* exception or non-2xx response clears
@@ -73,45 +73,45 @@ Milestone 4 sits on top of the note data layer, and that layer has bugs that wou
   so a timeout or a Render cold start during a background sync logs the user out. The API docs say to force logout
   only when `/api/auth/refresh` returns **401**.
 - [ ] **Create exactly one note per FAB tap.** The FAB creates a note, then `CreateNoteScreen` creates a second one
-  ([CreateNote.kt:141](app/src/main/java/com/example/notemark/main/presentation/screens/note/CreateNote.kt#L141)). The
+  ([CreateNote.kt:141](app/src/main/java/com/example/notemark/note/presentation/screens/note/CreateNote.kt#L141)). The
   FAB also reuses one remembered UUID and timestamp for every tap
-  ([Home.kt:187](app/src/main/java/com/example/notemark/main/presentation/screens/note/Home.kt#L187),
-  [:190](app/src/main/java/com/example/notemark/main/presentation/screens/note/Home.kt#L190)). The TR wants one note
+  ([Home.kt:187](app/src/main/java/com/example/notemark/note/presentation/screens/note/Home.kt#L187),
+  [:190](app/src/main/java/com/example/notemark/note/presentation/screens/note/Home.kt#L190)). The TR wants one note
   titled **"New Note"**, opened by its ID on the Note Detail screen. `CreateNoteScreen` can then be deleted.
 
 ### Step 2: Close the Milestone 2 and 3 gaps
 
 - [ ] **"Date created" shows the last-edited date.** Both metadata columns call `getFormattedUpdatedAt()`
-  ([Details.kt:215](app/src/main/java/com/example/notemark/main/presentation/screens/note/Details.kt#L215),
-  [:466](app/src/main/java/com/example/notemark/main/presentation/screens/note/Details.kt#L466)). Add a
+  ([Details.kt:215](app/src/main/java/com/example/notemark/note/presentation/screens/note/Details.kt#L215),
+  [:466](app/src/main/java/com/example/notemark/note/presentation/screens/note/Details.kt#L466)). Add a
   `getFormattedCreatedAtDetails()` that uses `formatAsDetailsDate()`.
 - [ ] **Reader mode orientation.** Force landscape only on phones (smallest width < 600 dp). On exit, restore the
   saved original orientation instead of forcing portrait
-  ([DetailsViewModel.kt:47](app/src/main/java/com/example/notemark/main/presentation/vm/DetailsViewModel.kt#L47)).
+  ([DetailsViewModel.kt:47](app/src/main/java/com/example/notemark/note/presentation/vm/DetailsViewModel.kt#L47)).
   The TR explicitly says not to fix it to portrait.
 - [ ] **Reader mode back chevron** should pop the Note Detail screen. It only exits reader mode now
-  ([Details.kt:291](app/src/main/java/com/example/notemark/main/presentation/screens/note/Details.kt#L291),
-  [:401](app/src/main/java/com/example/notemark/main/presentation/screens/note/Details.kt#L401)).
+  ([Details.kt:291](app/src/main/java/com/example/notemark/note/presentation/screens/note/Details.kt#L291),
+  [:401](app/src/main/java/com/example/notemark/note/presentation/screens/note/Details.kt#L401)).
 - [ ] **Delete confirmation.** Replace the `ModalBottomSheet`
-  ([Home.kt:507](app/src/main/java/com/example/notemark/main/presentation/screens/note/Home.kt#L507)) with a Material 3
+  ([Home.kt:507](app/src/main/java/com/example/notemark/note/presentation/screens/note/Home.kt#L507)) with a Material 3
   `AlertDialog`: title *"Delete Note?"*, body *"Are you sure you want to delete this note? This action cannot be
   undone."*, buttons **Delete** and **Cancel**.
 - [ ] **Grid columns.** Tablet portrait should use 2 columns, not 3
-  ([Home.kt:170](app/src/main/java/com/example/notemark/main/presentation/screens/note/Home.kt#L170)).
+  ([Home.kt:170](app/src/main/java/com/example/notemark/note/presentation/screens/note/Home.kt#L170)).
 - [ ] **Note preview.** Remove `maxLines = 3` so each card grows to fit its content, up to 150 characters (phone) or
   250 (tablet). Phone landscape should use the phone limit too
-  ([Home.kt:409](app/src/main/java/com/example/notemark/main/presentation/screens/note/Home.kt#L409),
-  [:457](app/src/main/java/com/example/notemark/main/presentation/screens/note/Home.kt#L457)).
+  ([Home.kt:409](app/src/main/java/com/example/notemark/note/presentation/screens/note/Home.kt#L409),
+  [:457](app/src/main/java/com/example/notemark/note/presentation/screens/note/Home.kt#L457)).
 - [ ] **Logout** should open **Login**, not Landing
-  ([Settings.kt:117](app/src/main/java/com/example/notemark/main/presentation/screens/Settings.kt#L117)).
+  ([Settings.kt:117](app/src/main/java/com/example/notemark/note/presentation/screens/Settings.kt#L117)).
 - [ ] **"Save Note" in Edit mode** should return to View mode showing "Last edited: Just now". It navigates to the
-  note list now ([EditNote.kt:119](app/src/main/java/com/example/notemark/main/presentation/screens/note/EditNote.kt#L119)).
+  note list now ([EditNote.kt:119](app/src/main/java/com/example/notemark/note/presentation/screens/note/EditNote.kt#L119)).
   Milestone 4 removes this button, so it's enough to make leaving Edit mode return to View mode.
 - [ ] **Edit screen polish:**
   - In landscape, show the top-bar content as a left sidebar.
   - Auto-focus the title field.
   - Use the placeholder *"Tap to enter note content"* (it's lorem-ipsum text now,
-    [EditNote.kt:257](app/src/main/java/com/example/notemark/main/presentation/screens/note/EditNote.kt#L257)).
+    [EditNote.kt:257](app/src/main/java/com/example/notemark/note/presentation/screens/note/EditNote.kt#L257)).
   - Make the content scrollable.
 - [ ] **Keyboard overlap.** `android:windowSoftInputMode` is set on `<application>`
   ([AndroidManifest.xml:15](app/src/main/AndroidManifest.xml#L15)), where Android ignores it. Move it to
@@ -133,14 +133,14 @@ Add the dependencies first: `androidx.work:work-runtime-ktx`, `androidx.hilt:hil
   - `DELETE` is idempotent (**204** even if the note is already gone).
   - `PUT` applies last-write-wins on `lastEditedAt` on the server.
 - [ ] **Sync interval.** Save the choice in DataStore (it's only held in `remember {}` now,
-  [Settings.kt:102](app/src/main/java/com/example/notemark/main/presentation/screens/Settings.kt#L102)). Enqueue
+  [Settings.kt:102](app/src/main/java/com/example/notemark/note/presentation/screens/Settings.kt#L102)). Enqueue
   unique periodic work for 15 min, 30 min or 1 h with a `NetworkType.CONNECTED` constraint, and cancel it for
   "Manual only". Show "Manual only" in the TR's casing (the code shows "Manual Only").
 - [ ] **Boot receiver.** WorkManager already restores its jobs after a reboot, but the TR asks for a
   `BOOT_COMPLETED` `BroadcastReceiver`. Add one (plus the `RECEIVE_BOOT_COMPLETED` permission) that re-enqueues the
   job from the saved interval.
 - [ ] **Sync Data (two-way sync).** It shows the toast "This page is not available yet!" now
-  ([Settings.kt:178](app/src/main/java/com/example/notemark/main/presentation/screens/Settings.kt#L178)).
+  ([Settings.kt:178](app/src/main/java/com/example/notemark/note/presentation/screens/Settings.kt#L178)).
   - Push the queue, then pull `GET /api/notes?page=-1`.
   - Merge by **last-write-wins** on `lastEditedAt`. Don't overwrite a local note that still has a pending queue row
     and is newer.
@@ -154,7 +154,7 @@ Add the dependencies first: `androidx.work:work-runtime-ktx`, `androidx.hilt:hil
   - If the sync fails, show *"An error occurred during sync…"* with **Cancel** / **Log out without syncing**.
   - Log out without syncing: clear the notes and tokens, **keep** the queue rows.
   - Today `notesViewModel.clear()` runs in a `viewModelScope` that is being destroyed while the app navigates
-    away ([Settings.kt:116](app/src/main/java/com/example/notemark/main/presentation/screens/Settings.kt#L116)), so
+    away ([Settings.kt:116](app/src/main/java/com/example/notemark/note/presentation/screens/Settings.kt#L116)), so
     the database clear can be cancelled.
 - [ ] **Post-login recovery.** After login, enqueue a one-time sync if the queue has rows for this user.
 - [ ] **Auto-save:**
@@ -162,13 +162,13 @@ Add the dependencies first: `androidx.work:work-runtime-ktx`, `androidx.hilt:hil
     already written, but nothing calls it, and nothing calls `enterEditMode()` either, so it would return early.
   - Remove the "Save Note" button.
   - In `finishEditing`, set `lastEditedAt` with `DateFormatter.getCurrentIsoString()`. It writes epoch millis now
-    ([NoteViewModel.kt:212](app/src/main/java/com/example/notemark/main/presentation/vm/NoteViewModel.kt#L212)),
+    ([NoteViewModel.kt:212](app/src/main/java/com/example/notemark/note/presentation/vm/NoteViewModel.kt#L212)),
     which the app shows as "Invalid date".
 
 ### Step 4: Housekeeping (optional)
 
 - [ ] **Remove the debug logs that print tokens**
-  ([Home.kt:117](app/src/main/java/com/example/notemark/main/presentation/screens/note/Home.kt#L117),
+  ([Home.kt:117](app/src/main/java/com/example/notemark/note/presentation/screens/note/Home.kt#L117),
   [LoginScreen.kt:233](app/src/main/java/com/example/notemark/auth/presentation/login/screens/LoginScreen.kt#L233)).
 - [ ] **Move the `X-User-Email` value** out of [HttpRoutes.kt](app/src/main/java/com/example/notemark/core/HttpRoutes.kt#L9)
   into `local.properties` → `BuildConfig`, so it isn't committed. `BASE_URL` is also defined twice: in `HttpRoutes`
@@ -177,7 +177,7 @@ Add the dependencies first: `androidx.work:work-runtime-ktx`, `androidx.hilt:hil
   (`client.authProvider<BearerAuthProvider>()?.clearToken()`). `loadTokens` runs only once, so after you log in again
   the client starts with the old tokens and only recovers through a 401 and a refresh.
 - [ ] **Fix the login redirect.** In `HomeScreen`, `popUpTo(0) { inclusive }` sets nothing; it should be
-  `inclusive = true` ([Home.kt:125](app/src/main/java/com/example/notemark/main/presentation/screens/note/Home.kt#L125)).
+  `inclusive = true` ([Home.kt:125](app/src/main/java/com/example/notemark/note/presentation/screens/note/Home.kt#L125)).
 - [ ] **Delete dead code:**
   - `UserDataValidator`: unused, and its password rules contradict the TR. `FormValidation` is the one in use.
   - The empty `ProfileScreen`.

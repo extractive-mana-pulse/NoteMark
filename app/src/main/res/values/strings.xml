@@ -26,4 +26,19 @@
     <string name="dialog_content_text">You have unsaved changes. If you discard now, all changes will be lost.</string>
     <string name="discard">Discard</string>
     <string name="keep_editing">Keep Editing</string>
+    <string name="login_header_desc">Capture your thoughts and ideas.</string>
+    <string name="login">Log In</string>
+    <string name="create_account">Create account</string>
+    <string name="register_header_desc">Capture your thoughts and ideas.</string>
+    <string name="invalid_login_credentials">Invalid login credentials, please try again!</string>
+    <string name="create_account_error">Please fix all errors first then try again!</string>
+    <string name="dont_have_an_account">Don\'t have an account ?</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="email_sample">john.doe@example.com</string>
+    <string name="pswd_template">Use 8+ characters with a number or symbol for better security.</string>
+    <string name="username_template">Use between 3 and 20 characters for your username.</string>
+    <string name="username">Username</string>
+    <string name="already_have_an_account">Already have an account?</string>
+    <string name="repeat_password">Repeat Password</string>
 </resources>

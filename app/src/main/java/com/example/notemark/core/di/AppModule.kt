@@ -7,14 +7,14 @@ import androidx.paging.PagingConfig
 import androidx.room.Room
 import com.example.notemark.AndroidConnectivityObserver
 import com.example.notemark.ConnectivityObserver
-import com.example.notemark.ConnectivityViewModel
 import com.example.notemark.core.manager.SessionManager
-import com.example.notemark.main.data.local.NoteDatabase
-import com.example.notemark.main.data.local.NoteEntity
-import com.example.notemark.main.data.remote.NoteRemoteMediator
-import com.example.notemark.main.data.remote.api.NoteService
-import com.example.notemark.main.data.remote.repositoryImpl.NoteServiceImpl
-import com.example.notemark.main.domain.repository.NotesRepository
+import com.example.notemark.note.data.local.NoteDatabase
+import com.example.notemark.note.data.local.NoteEntity
+import com.example.notemark.note.data.remote.NoteRemoteMediator
+import com.example.notemark.note.data.remote.api.NoteService
+import com.example.notemark.note.data.remote.repositoryImpl.NoteServiceImpl
+import com.example.notemark.note.data.remote.repositoryImpl.NotesRepositoryImpl
+import com.example.notemark.note.domain.repository.NotesRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -81,7 +81,7 @@ object AppModule {
     @Provides
     @Singleton
     fun provideNoteRepository(api: NoteServiceImpl): NotesRepository {
-        return NotesRepository(api)
+        return NotesRepositoryImpl(api)
     }
 
     @Provides

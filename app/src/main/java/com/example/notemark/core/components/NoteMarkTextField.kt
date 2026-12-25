@@ -104,13 +104,13 @@ fun NoteMarkTextField(
                             isPasswordVisible -> {
                                 Icon(
                                     imageVector = ImageVector.vectorResource(R.drawable.eye),
-                                    contentDescription = "Hide password"
+                                    contentDescription = null
                                 )
                             }
                             !isPasswordVisible -> {
                                 Icon(
                                     imageVector = ImageVector.vectorResource(R.drawable.eye_off),
-                                    contentDescription = "Show password"
+                                    contentDescription = null
                                 )
                             }
                         }

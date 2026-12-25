@@ -37,7 +37,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.example.notemark.R
 import com.example.notemark.auth.presentation.util.DeviceConfiguration
-import com.example.notemark.navigation.screens.AuthScreens
+import com.example.notemark.auth.AuthRoute
 
 @Composable
 fun LandingScreen(
@@ -147,8 +147,8 @@ fun LandingSheet(
 
         Button(
             onClick = {
-                navController.navigate(AuthScreens.Registration.route) {
-                    popUpTo(AuthScreens.Landing.route) {
+                navController.navigate(AuthRoute.Registration) {
+                    popUpTo(AuthRoute.Landing) {
                         inclusive = true
                     }
                 }
@@ -172,8 +172,8 @@ fun LandingSheet(
 
         OutlinedButton(
             onClick = {
-                navController.navigate(AuthScreens.LogIn.route){
-                    popUpTo(AuthScreens.Landing.route) {
+                navController.navigate(AuthRoute.LogIn){
+                    popUpTo(AuthRoute.Landing) {
                         inclusive = true
                     }
                 }
