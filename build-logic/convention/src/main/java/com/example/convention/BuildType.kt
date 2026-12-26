@@ -14,7 +14,10 @@ internal fun Project.configureBuildTypes(
 
     val localProperties = Properties()
     val localPropertiesFile = rootProject.file("local.properties")
-    localProperties.load(localPropertiesFile.inputStream())
+    // The file is git-ignored, so it doesn't exist on CI or in a fresh clone.
+    if (localPropertiesFile.exists()) {
+        localPropertiesFile.inputStream().use { localProperties.load(it) }
+    }
 
     commonExtension.run {
         buildFeatures {
