@@ -120,12 +120,6 @@ fun HomeScreen(
     val refreshToken = sessionManager.getRefreshToken()
 
     LaunchedEffect(Unit) {
-        Log.d("HomeScreen", "Username: ${sessionManager.getUserName()}")
-        Log.d("HomeScreen", "Access Token: ${sessionManager.getAccessToken()}")
-        Log.d("HomeScreen", "Refresh Token: ${sessionManager.getRefreshToken()}")
-    }
-
-    LaunchedEffect(Unit) {
         if (accessToken.isNullOrEmpty() && refreshToken.isNullOrEmpty()) {
             navController.navigate(AuthRoute.LogIn) {
                 popUpTo(0) {

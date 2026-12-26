@@ -167,9 +167,7 @@ Add the dependencies first: `androidx.work:work-runtime-ktx`, `androidx.hilt:hil
 
 ### Step 4: Housekeeping (optional)
 
-- [ ] **Remove the debug logs that print tokens**
-  ([Home.kt:117](app/src/main/java/com/example/notemark/note/presentation/screens/note/Home.kt#L117),
-  [LoginScreen.kt:233](app/src/main/java/com/example/notemark/auth/presentation/login/screens/LoginScreen.kt#L233)).
+- [x] **Remove the debug logs that print tokens.**
 - [ ] **Move the `X-User-Email` value** out of [HttpRoutes.kt](app/src/main/java/com/example/notemark/core/HttpRoutes.kt#L9)
   into `local.properties` → `BuildConfig`, so it isn't committed. `BASE_URL` is also defined twice: in `HttpRoutes`
   and as a `buildConfigField` that nothing reads.
