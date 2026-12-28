@@ -33,8 +33,8 @@ class HttpClientFactory @Inject constructor(
             socketTimeoutMillis = 120_000
         }
         install(Logging) {
-            level = LogLevel.ALL
-
+            // Keep this at INFO: the headers and bodies of the refresh call contain the access and refresh tokens.
+            level = LogLevel.INFO
         }
         install(ContentNegotiation) {
             json(

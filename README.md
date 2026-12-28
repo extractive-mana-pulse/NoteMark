@@ -121,8 +121,7 @@ and can go in at any point.
 
 ### Step 4 — Housekeeping (optional)
 
-- [ ] **Remove debug logs that print tokens.** `HomeScreen` and `LoginScreen` write the access and refresh tokens to
-  Logcat.
+- [x] **Remove debug logs that print tokens.**
 - [ ] **Move the `X-User-Email` value** out of `HttpRoutes.kt` into `local.properties` / `BuildConfig`, so it isn't
   committed.
 - [ ] **Send pagination parameters.** `getNotes()` ignores its `page` / `size` arguments and never sends them to the API.
